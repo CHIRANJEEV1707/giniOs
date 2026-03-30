@@ -5,7 +5,7 @@ interface ManifestoCardProps {
 }
 
 const ManifestoCard = ({ index, belief, capability }: ManifestoCardProps) => (
-  <div className="bg-card border-[0.5px] border-border border-l-4 border-l-primary rounded-r-[4px] p-6">
+  <div className="bg-card/90 border-[0.5px] border-border border-l-4 border-l-primary rounded-r-[4px] p-6">
     <div className="font-headline text-border text-sm">{index}</div>
     <p className="text-[#9ab8d8] italic text-[14px] mt-4">{belief}</p>
     <p className="font-headline text-muted-foreground text-[11px] mt-2.5 uppercase tracking-wider">{capability}</p>

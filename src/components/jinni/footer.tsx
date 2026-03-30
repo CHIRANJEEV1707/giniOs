@@ -17,7 +17,7 @@ const Pill = ({ children, href }: { children: React.ReactNode; href?: string }) 
 
 export default function Footer() {
   return (
-    <footer className="w-full border-t-[0.5px] border-border bg-card font-headline text-muted-foreground/50 text-sm">
+    <footer className="w-full border-t-[0.5px] border-border bg-card/90 backdrop-blur-sm font-headline text-muted-foreground/50 text-sm">
       <div className="max-w-[960px] mx-auto px-5 md:px-9 py-7">
         <div className="flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="text-center md:text-left">

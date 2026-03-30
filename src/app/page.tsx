@@ -7,7 +7,7 @@ import Footer from '@/components/jinni/footer';
 
 export default function Home() {
   return (
-    <div className="bg-background text-foreground font-body">
+    <div className="text-foreground font-body">
       <Header />
       <main className="w-full max-w-[960px] mx-auto px-5 md:px-9">
         <Hero />

@@ -124,7 +124,7 @@ const TerminalAnimation = () => {
   const currentFrame = terminalFrames[frameIndex];
 
   return (
-    <div className="bg-card border-[0.5px] border-border rounded-[4px] p-5 font-headline text-sm md:text-base min-h-[170px] md:min-h-[190px]">
+    <div className="bg-card/90 backdrop-blur-sm border-[0.5px] border-border rounded-[4px] p-5 font-headline text-sm md:text-base min-h-[170px] md:min-h-[190px]">
       {lines.map((line, index) => {
         const isLastLine = index === lines.length - 1 && activeLineIndex < currentFrame.length;
         if (isLastLine) {
