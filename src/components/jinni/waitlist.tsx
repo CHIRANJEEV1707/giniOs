@@ -160,7 +160,7 @@ const WaitlistForm = () => {
         placeholder="// your@email.com"
         value={email}
         onChange={e => setEmail(e.target.value)}
-        className="w-full bg-card/50 border-[0.5px] border-border rounded-[3px] font-headline text-foreground placeholder:text-muted-foreground px-3.5 py-2.5 focus:outline-none focus:ring-1 focus:ring-primary"
+        className="w-full bg-card border-[0.5px] border-border rounded-[3px] font-headline text-[#c8d8ec] placeholder:text-muted-foreground px-3.5 py-2.5 focus:outline-none focus:ring-1 focus:ring-primary"
       />
        {formErrors.email && <p className="text-destructive text-xs -mt-2 font-headline">{`> error: ${formErrors.email}`}</p>}
 
@@ -170,7 +170,7 @@ const WaitlistForm = () => {
         rows={3}
         value={message}
         onChange={e => setMessage(e.target.value)}
-        className="w-full bg-card/50 border-[0.5px] border-border rounded-[3px] font-headline text-foreground placeholder:text-muted-foreground px-3.5 py-2.5 focus:outline-none focus:ring-1 focus:ring-primary"
+        className="w-full bg-card border-[0.5px] border-border rounded-[3px] font-headline text-[#c8d8ec] placeholder:text-muted-foreground px-3.5 py-2.5 focus:outline-none focus:ring-1 focus:ring-primary"
       />
       
       <button

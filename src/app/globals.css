@@ -24,6 +24,14 @@
     z-index: -1;
     pointer-events: none;
   }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0px 1000px #080e18 inset !important;
+    -webkit-text-fill-color: #c8d8ec !important;
+    border: 0.5px solid #1e3555 !important;
+  }
 }
 
 @layer base {
