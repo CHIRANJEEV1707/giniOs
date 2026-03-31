@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { ComposableMap, Geographies, Geography, Marker } from 'react-simple-maps';
 import { supabase } from '@/lib/supabase';
 import { formatDistanceToNowStrict } from 'date-fns';
@@ -100,6 +100,8 @@ export default function Network() {
       return () => clearInterval(interval);
     }, []);
 
+    const projectionConfig = useMemo(() => ({ scale: 140 }), []);
+
     return (
         <section id="network" className="py-16 md:py-24">
             <div className="bg-card/90 border-[0.5px] border-border rounded-[4px] p-4 md:p-6 font-headline text-muted-foreground text-sm space-y-1">
@@ -111,7 +113,7 @@ export default function Network() {
             </div>
             
             <div className="mt-8 bg-[#0a0d12] border-[0.5px] border-border rounded-[4px] overflow-hidden">
-                <ComposableMap projection="geoRobinson" projectionConfig={{ scale: 140 }} height={400}>
+                <ComposableMap projection="geoRobinson" projectionConfig={projectionConfig} height={400}>
                     <Geographies geography={worldUrl}>
                         {({ geographies }) =>
                             geographies.map(geo => <Geography key={geo.rsmKey} geography={geo} fill="#0f1923" stroke="#1a2535" strokeWidth={0.5} />)
