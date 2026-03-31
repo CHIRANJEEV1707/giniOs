@@ -25,14 +25,15 @@ const bootLinesConfig = [
 ];
 
 const Clock = () => {
-  const [time, setTime] = useState(new Date());
+  const [time, setTime] = useState<Date | null>(null);
 
   useEffect(() => {
+    setTime(new Date());
     const timerId = setInterval(() => setTime(new Date()), 1000);
     return () => clearInterval(timerId);
   }, []);
 
-  return <span>{time.toLocaleTimeString('en-GB', { hour12: false })}</span>;
+  return <span>{time?.toLocaleTimeString('en-GB', { hour12: false })}</span>;
 };
 
 export default function BootSequence({ onBootComplete }: { onBootComplete: () => void }) {
