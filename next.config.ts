@@ -4,8 +4,8 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
-        source: '/api/groq/:path*',
-        destination: 'https://api.groq.com/:path*',
+        source: '/api/groq/openai/v1/chat/completions',
+        destination: 'https://api.groq.com/openai/v1/chat/completions',
       },
     ]
   },
