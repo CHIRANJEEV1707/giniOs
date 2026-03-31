@@ -99,8 +99,9 @@ export default function InterrogationRoom() {
             return res.json();
         })
         .then(data => {
-            if (data.content) {
-                setCloudResponse(data.content);
+            const content = data?.content;
+            if (content) {
+                setCloudResponse(content);
             } else {
                 console.error("Cloud AI error: Invalid response format from proxy", data);
                 setCloudResponse("Failed to fetch response. Invalid format.");

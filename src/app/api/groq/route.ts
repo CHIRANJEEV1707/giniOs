@@ -9,6 +9,8 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: 'Query and systemPrompt are required' }, { status: 400 });
         }
 
+        // IMPORTANT: The Groq API key must be set as a server-side environment variable.
+        // Create a .env.local file in the project root and add: GROQ_API_KEY=gsk_...
         const apiKey = process.env.GROQ_API_KEY;
         if (!apiKey) {
             const errorMessage = "GROQ_API_KEY is not set in environment variables. Please ensure you have a .env.local file in the project root with 'GROQ_API_KEY=gsk_...' and that you have completely restarted the Next.js development server.";
