@@ -22,7 +22,7 @@ export const VisitorProvider = ({ children }: { children: React.ReactNode }) => 
       if (typeof window === 'undefined') return;
       
       try {
-        const res = await fetch('https://ipapi.co/json/');
+        const res = await fetch('https://freegeoip.app/json/');
         if (res.ok) {
           const data = await res.json();
           const location = {
