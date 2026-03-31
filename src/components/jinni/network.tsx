@@ -34,6 +34,42 @@ const ActivityPill = ({ type }: { type: 'VISITOR' | 'NODE' }) => (
     </span>
 );
 
+interface MapProps {
+    visitors: Point[];
+    nodes: Point[];
+    newestNode: number | null;
+    prefersReducedMotion: boolean;
+    onNewestNodeAnimationEnd: () => void;
+}
+
+const Map = React.memo(function Map({ visitors, nodes, newestNode, prefersReducedMotion, onNewestNodeAnimationEnd }: MapProps) {
+    const projectionConfig = useMemo(() => ({ scale: 140 }), []);
+
+    return (
+        <ComposableMap projection="geoRobinson" projectionConfig={projectionConfig} height={400}>
+            <Geographies geography={worldUrl}>
+                {({ geographies }) =>
+                    geographies.map(geo => <Geography key={geo.rsmKey} geography={geo} fill="#0f1923" stroke="#1a2535" strokeWidth={0.5} />)
+                }
+            </Geographies>
+            {visitors.map((v) => (
+                <Marker key={`visitor-${v.id}`} coordinates={[v.lng, v.lat]}>
+                    <circle r={4} fill="#4da8ff" className={prefersReducedMotion ? '' : 'animate-pulse-opacity'} style={{ animationDelay: `${v.id % 20 * 100}ms` }} />
+                </Marker>
+            ))}
+            {nodes.map((n) => (
+                <Marker key={`node-${n.id}`} coordinates={[n.lng, n.lat]}>
+                    <circle r={6} fill="#7dd3a8" />
+                    {newestNode === n.id && !prefersReducedMotion && (
+                       <circle r={6} fill="none" stroke="#7dd3a8" strokeWidth={2} className="animate-ring-pulse" onAnimationEnd={onNewestNodeAnimationEnd} />
+                    )}
+                </Marker>
+            ))}
+        </ComposableMap>
+    );
+});
+
+
 export default function Network() {
     const [nodes, setNodes] = useState<Point[]>([]);
     const [visitors, setVisitors] = useState<Point[]>([]);
@@ -100,7 +136,9 @@ export default function Network() {
       return () => clearInterval(interval);
     }, []);
 
-    const projectionConfig = useMemo(() => ({ scale: 140 }), []);
+    const onNewestNodeAnimationEnd = useCallback(() => {
+        setNewestNode(null);
+    }, []);
 
     return (
         <section id="network" className="py-16 md:py-24">
@@ -113,26 +151,13 @@ export default function Network() {
             </div>
             
             <div className="mt-8 bg-[#0a0d12] border-[0.5px] border-border rounded-[4px] overflow-hidden">
-                <ComposableMap projection="geoRobinson" projectionConfig={projectionConfig} height={400}>
-                    <Geographies geography={worldUrl}>
-                        {({ geographies }) =>
-                            geographies.map(geo => <Geography key={geo.rsmKey} geography={geo} fill="#0f1923" stroke="#1a2535" strokeWidth={0.5} />)
-                        }
-                    </Geographies>
-                    {visitors.map((v) => (
-                        <Marker key={`visitor-${v.id}`} coordinates={[v.lng, v.lat]}>
-                            <circle r={4} fill="#4da8ff" className={prefersReducedMotion ? '' : 'animate-pulse-opacity'} style={{ animationDelay: `${v.id % 20 * 100}ms` }} />
-                        </Marker>
-                    ))}
-                    {nodes.map((n) => (
-                        <Marker key={`node-${n.id}`} coordinates={[n.lng, n.lat]}>
-                            <circle r={6} fill="#7dd3a8" />
-                            {newestNode === n.id && !prefersReducedMotion && (
-                               <circle r={6} fill="none" stroke="#7dd3a8" strokeWidth={2} className="animate-ring-pulse" onAnimationEnd={() => setNewestNode(null)} />
-                            )}
-                        </Marker>
-                    ))}
-                </ComposableMap>
+                <Map 
+                  nodes={nodes}
+                  visitors={visitors}
+                  newestNode={newestNode}
+                  prefersReducedMotion={prefersReducedMotion}
+                  onNewestNodeAnimationEnd={onNewestNodeAnimationEnd}
+                />
             </div>
             
             <div className="mt-4 bg-card/90 border-[0.5px] border-border rounded-[4px] p-4 md:p-6 font-headline text-sm space-y-3">
