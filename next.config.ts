@@ -1,14 +1,6 @@
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
-  async rewrites() {
-    return [
-      {
-        source: '/api/groq/openai/v1/chat/completions',
-        destination: 'https://api.groq.com/openai/v1/chat/completions',
-      },
-    ]
-  },
   /* config options here */
   typescript: {
     ignoreBuildErrors: true,

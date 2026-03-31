@@ -11,7 +11,7 @@ export async function POST(req: NextRequest) {
 
         const apiKey = process.env.GROQ_API_KEY;
         if (!apiKey) {
-            const errorMessage = "GROQ_API_KEY is not set in environment variables";
+            const errorMessage = "GROQ_API_KEY is not set in environment variables. Please ensure you have a .env.local file in the project root with 'GROQ_API_KEY=gsk_...' and that you have completely restarted the Next.js development server.";
             console.error(errorMessage);
             return NextResponse.json({ error: errorMessage }, { status: 500 });
         }
