@@ -22,15 +22,15 @@ export const VisitorProvider = ({ children }: { children: React.ReactNode }) => 
       if (typeof window === 'undefined') return;
       
       try {
-        const res = await fetch('https://freegeoip.app/json/');
+        const res = await fetch('https://get.geojs.io/v1/ip/geo.json');
         if (res.ok) {
           const data = await res.json();
           const location = {
             city: data.city || null,
-            country: data.country_name || null,
+            country: data.country || null,
             country_code: data.country_code || null,
-            lat: data.latitude || null,
-            lng: data.longitude || null,
+            lat: data.latitude ? parseFloat(data.latitude) : null,
+            lng: data.longitude ? parseFloat(data.longitude) : null,
           };
           setVisitorData(location);
           
