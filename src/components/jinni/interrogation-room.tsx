@@ -82,6 +82,7 @@ export default function InterrogationRoom() {
         setCloudResponse('');
 
         const apiKey = "REMOVED";
+        const groqUrl = '/api/groq/openai/v1/chat/completions';
 
         const headers = {
             'Authorization': `Bearer ${apiKey}`,
@@ -89,7 +90,7 @@ export default function InterrogationRoom() {
         };
 
         // Cloud AI call
-        fetch('https://api.groq.com/openai/v1/chat/completions', {
+        fetch(groqUrl, {
             method: 'POST',
             headers,
             body: JSON.stringify({
@@ -113,7 +114,7 @@ export default function InterrogationRoom() {
         });
 
         // Jinni AI call (streaming)
-        const jinniStreamResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        const jinniStreamResponse = await fetch(groqUrl, {
             method: 'POST',
             headers,
             body: JSON.stringify({
