@@ -1,10 +1,13 @@
 'use client';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { ComposableMap, Geographies, Geography, Marker } from 'react-simple-maps';
 import { supabase } from '@/lib/supabase';
 import { formatDistanceToNowStrict } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
+import { geoPath, geoRobinson } from 'd3-geo';
+import { feature } from 'topojson-client';
+import type { Feature as GeoJSONFeature, FeatureCollection as GeoJSONFeatureCollection, Geometry } from 'geojson';
+
 
 const worldUrl = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json';
 
@@ -43,29 +46,93 @@ interface MapProps {
 }
 
 const Map = React.memo(function Map({ visitors, nodes, newestNode, prefersReducedMotion, onNewestNodeAnimationEnd }: MapProps) {
-    const projectionConfig = useMemo(() => ({ scale: 140 }), []);
+    const [geographies, setGeographies] = useState<GeoJSONFeature<Geometry, any>[]>([]);
+    const width = 960;
+    const height = 480;
+
+    useEffect(() => {
+        fetch(worldUrl)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Network response was not ok");
+                }
+                return response.json();
+            })
+            .then(worldData => {
+                if (worldData.objects.countries) {
+                    const countries = feature(worldData, worldData.objects.countries) as GeoJSONFeatureCollection;
+                    setGeographies(countries.features);
+                }
+            })
+            .catch(error => console.error("Error fetching or parsing world data:", error));
+    }, []);
+
+    const projection = useMemo(() => {
+        return geoRobinson()
+            .scale(150)
+            .translate([width / 2, height / 2]);
+    }, []);
+
+    const pathGenerator = geoPath().projection(projection);
+    
+    if (geographies.length === 0) {
+        const paddingTop = `${(height/width) * 100}%`;
+        return <div style={{width: '100%', paddingTop }} className="relative bg-[#0a0d12]" />;
+    }
 
     return (
-        <ComposableMap projection="geoRobinson" projectionConfig={projectionConfig} height={400}>
-            <Geographies geography={worldUrl}>
-                {({ geographies }) =>
-                    geographies.map(geo => <Geography key={geo.rsmKey} geography={geo} fill="#0f1923" stroke="#1a2535" strokeWidth={0.5} />)
-                }
-            </Geographies>
-            {visitors.map((v) => (
-                <Marker key={`visitor-${v.id}`} coordinates={[v.lng, v.lat]}>
-                    <circle r={4} fill="#4da8ff" className={prefersReducedMotion ? '' : 'animate-pulse-opacity'} style={{ animationDelay: `${v.id % 20 * 100}ms` }} />
-                </Marker>
-            ))}
-            {nodes.map((n) => (
-                <Marker key={`node-${n.id}`} coordinates={[n.lng, n.lat]}>
-                    <circle r={6} fill="#7dd3a8" />
-                    {(newestNode === n.id && !prefersReducedMotion) ? (
-                       <circle r={6} fill="none" stroke="#7dd3a8" strokeWidth={2} className="animate-ring-pulse" onAnimationEnd={onNewestNodeAnimationEnd} />
-                    ) : null}
-                </Marker>
-            ))}
-        </ComposableMap>
+        <svg width="100%" viewBox={`0 0 ${width} ${height}`} style={{display: 'block'}}>
+            <g>
+                {geographies.map((geo, i) => (
+                    <path
+                        key={`geo-${i}`}
+                        d={pathGenerator(geo) || ''}
+                        fill="#0f1923"
+                        stroke="#1a2535"
+                        strokeWidth={0.5}
+                    />
+                ))}
+            </g>
+            <g>
+                {visitors.map((v) => {
+                    const coords = projection([v.lng, v.lat]);
+                    if (!coords) return null;
+                    return (
+                        <circle
+                            key={`visitor-${v.id}`}
+                            cx={coords[0]}
+                            cy={coords[1]}
+                            r={3}
+                            fill="#4da8ff"
+                            className={prefersReducedMotion ? '' : 'animate-pulse-opacity'}
+                            style={{ animationDelay: `${v.id % 20 * 100}ms` }}
+                        />
+                    );
+                })}
+            </g>
+            <g>
+                {nodes.map((n) => {
+                    const coords = projection([n.lng, n.lat]);
+                    if (!coords) return null;
+                    return (
+                        <g key={`node-${n.id}`}>
+                            <circle cx={coords[0]} cy={coords[1]} r={4} fill="#7dd3a8" />
+                            {newestNode === n.id && !prefersReducedMotion ? (
+                               <circle 
+                                    cx={coords[0]} 
+                                    cy={coords[1]} 
+                                    r={4} 
+                                    fill="none" 
+                                    stroke="#7dd3a8" 
+                                    strokeWidth={2} 
+                                    className="animate-ring-pulse" 
+                                    onAnimationEnd={onNewestNodeAnimationEnd} />
+                            ) : null}
+                        </g>
+                    );
+                })}
+            </g>
+        </svg>
     );
 });
 
