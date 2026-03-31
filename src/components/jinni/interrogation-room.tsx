@@ -81,88 +81,77 @@ export default function InterrogationRoom() {
         setJinniResponse('');
         setCloudResponse('');
 
-        const apiKey = process.env.NEXT_PUBLIC_GROQ_API_KEY;
-        const groqUrl = '/api/groq/openai/v1/chat/completions';
-
-        if (!apiKey) {
-            const errorMsg = "API key is not configured. Please set NEXT_PUBLIC_GROQ_API_KEY.";
-            console.error(errorMsg);
-            setCloudResponse(errorMsg);
-            setJinniResponse(errorMsg);
-            setIsLoading(false);
-            return;
-        }
-
-        const headers = {
-            'Authorization': `Bearer ${apiKey}`,
-            'Content-Type': 'application/json'
-        };
-
-        // Cloud AI call
-        fetch(groqUrl, {
+        // Cloud AI call (non-streaming)
+        fetch('/api/groq', {
             method: 'POST',
-            headers,
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                model: 'llama3-8b-8192',
-                messages: [
-                    { role: 'system', content: 'You are a helpful AI assistant. Keep responses to 2-3 sentences.' },
-                    { role: 'user', content: query }
-                ]
+                query,
+                systemPrompt: 'You are a helpful AI assistant. Keep responses to 2-3 sentences.',
+                stream: false
             })
-        }).then(res => res.json()).then(data => {
-            const content = data?.choices?.[0]?.message?.content;
-            if (content) {
-                setCloudResponse(content);
+        })
+        .then(async (res) => {
+            if (!res.ok) {
+                const errorData = await res.json().catch(() => ({ error: 'Failed to parse error response' }));
+                throw new Error(errorData.error || `HTTP error! status: ${res.status}`);
+            }
+            return res.json();
+        })
+        .then(data => {
+            if (data.content) {
+                setCloudResponse(data.content);
             } else {
-                console.error("Cloud AI error: Invalid response format", data);
-                setCloudResponse("Failed to fetch response.");
+                console.error("Cloud AI error: Invalid response format from proxy", data);
+                setCloudResponse("Failed to fetch response. Invalid format.");
             }
         }).catch(err => {
-            console.error("Cloud AI error:", err);
-            setCloudResponse("Failed to fetch response.");
+            console.error("Cloud AI error:", err.message);
+            setCloudResponse(`Failed to fetch response: ${err.message}`);
         });
 
         // Jinni AI call (streaming)
-        const jinniStreamResponse = await fetch(groqUrl, {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({
-                model: 'llama3-8b-8192',
-                stream: true,
-                messages: [
-                    { role: 'system', content: "You are Jinni, a warm and capable local AI assistant. Keep responses to 2-3 sentences. You run entirely on the user's hardware — no data ever leaves their device." },
-                    { role: 'user', content: query }
-                ]
-            })
-        });
+        try {
+            const jinniStreamResponse = await fetch('/api/groq', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    query,
+                    systemPrompt: "You are Jinni, a warm and capable local AI assistant. Keep responses to 2-3 sentences. You run entirely on the user's hardware — no data ever leaves their device.",
+                    stream: true
+                })
+            });
 
-        if (!jinniStreamResponse.body) {
-            setIsLoading(false);
-            return;
-        }
-        
-        const reader = jinniStreamResponse.body.getReader();
-        const decoder = new TextDecoder();
-        
-        while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            const chunk = decoder.decode(value);
-            const lines = chunk.split('\n').filter(line => line.trim().startsWith('data: '));
-            for(const line of lines){
-                const data = line.replace(/^data: /, '');
-                if (data === '[DONE]') break;
-                try {
-                    const parsed = JSON.parse(data);
-                    const content = parsed?.choices?.[0]?.delta?.content;
-                    if(content) setJinniResponse(prev => prev + content);
-                } catch (e) {
-                    console.error("Error parsing stream chunk", e);
+            if (!jinniStreamResponse.ok || !jinniStreamResponse.body) {
+                throw new Error(`Streaming API error! status: ${jinniStreamResponse.status}`);
+            }
+            
+            const reader = jinniStreamResponse.body.getReader();
+            const decoder = new TextDecoder();
+            
+            while (true) {
+                const { value, done } = await reader.read();
+                if (done) break;
+                const chunk = decoder.decode(value);
+                const lines = chunk.split('\n').filter(line => line.trim().startsWith('data: '));
+                for(const line of lines){
+                    const data = line.replace(/^data: /, '');
+                    if (data === '[DONE]') break;
+                    try {
+                        const parsed = JSON.parse(data);
+                        const content = parsed?.choices?.[0]?.delta?.content;
+                        if(content) setJinniResponse(prev => prev + content);
+                    } catch (e) {
+                        console.error("Error parsing stream chunk", e);
+                    }
                 }
             }
+        } catch (err: any) {
+            console.error("Streaming AI error:", err.message);
+            setJinniResponse(`Failed to get streaming response: ${err.message}`);
+        } finally {
+            setIsLoading(false);
         }
-
-        setIsLoading(false);
     };
 
     const EvidenceBoard = () => (
@@ -272,9 +261,10 @@ export default function InterrogationRoom() {
                  <InterrogationPanel title="WITH JINNI" titleColor="text-secondary" headerComment="// done · 0 bytes transmitted" className="bg-[#091a14]/50 border-[#1a3d2e]">
                     <Journey hops={withJinniHops} dotColor="text-secondary" badgeClass="bg-[#0d3d2a] text-secondary" active={showResults} />
                      {showResults && (
-                        <div className={cn("mt-8 font-body text-sm text-secondary flex items-start transition-opacity duration-500", jinniResponse ? 'opacity-100' : 'opacity-0')}>
+                        <div className={cn("mt-8 font-body text-sm text-secondary flex items-start transition-opacity duration-500", jinniResponse || isLoading ? 'opacity-100' : 'opacity-0')}>
                             {jinniResponse}
-                            {isLoading && <BlinkingCursor />}
+                            {isLoading && !jinniResponse && <Skeleton className="h-20" />}
+                            {isLoading && jinniResponse && <BlinkingCursor />}
                         </div>
                     )}
                     {showResults && !isLoading && <>

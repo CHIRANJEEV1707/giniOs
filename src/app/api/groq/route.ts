@@ -1,0 +1,56 @@
+
+import { NextRequest, NextResponse } from 'next/server';
+
+export async function POST(req: NextRequest) {
+    try {
+        const { query, systemPrompt, stream } = await req.json();
+
+        if (!query || !systemPrompt) {
+            return NextResponse.json({ error: 'Query and systemPrompt are required' }, { status: 400 });
+        }
+
+        const apiKey = process.env.GROQ_API_KEY;
+        if (!apiKey) {
+            console.error('GROQ_API_KEY is not configured on the server');
+            return NextResponse.json({ error: 'API key is not configured on the server' }, { status: 500 });
+        }
+
+        const groqResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${apiKey}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                model: 'llama3-8b-8192',
+                messages: [
+                    { role: 'system', content: systemPrompt },
+                    { role: 'user', content: query }
+                ],
+                stream: stream ?? false
+            })
+        });
+
+        if (!groqResponse.ok) {
+            const errorText = await groqResponse.text();
+            console.error("Groq API Error:", groqResponse.status, errorText);
+            return NextResponse.json({ error: `Groq API Error: ${errorText}` }, { status: groqResponse.status });
+        }
+
+        if (stream && groqResponse.body) {
+            return new Response(groqResponse.body, {
+                headers: {
+                    'Content-Type': 'text/event-stream',
+                },
+            });
+        } else {
+            const data = await groqResponse.json();
+            const content = data?.choices?.[0]?.message?.content;
+            return NextResponse.json({ content });
+        }
+
+    } catch (error) {
+        console.error('API route error:', error);
+        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    }
+}
