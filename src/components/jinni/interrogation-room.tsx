@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { useVisitor } from '@/contexts/VisitorContext';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const withoutJinniHops = [
     { name: 'your device', status: 'CAPTURED' },
