@@ -88,10 +88,26 @@ export default {
             height: '0',
           },
         },
+        'pulse-opacity': {
+          '0%, 100%': { opacity: '0.3' },
+          '50%': { opacity: '0.7' },
+        },
+        'ring-pulse': {
+          '0%': { transform: 'scale(0.5)', opacity: '1' },
+          '100%': { transform: 'scale(3)', opacity: '0' },
+        },
+        scan: {
+          '0%': { left: '-100%', opacity: '0.5' },
+          '50%': { left: '100%', opacity: '1' },
+          '100%': { left: '100%', opacity: '0' },
+        }
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'pulse-opacity': 'pulse-opacity 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        'ring-pulse': 'ring-pulse 1s cubic-bezier(0.4, 0, 0.6, 1)',
+        'scan': 'scan 2s ease-in-out',
       },
     },
   },

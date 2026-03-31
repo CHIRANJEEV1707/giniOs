@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { z } from 'zod';
+import { useVisitor } from '@/contexts/VisitorContext';
 
 const useCaseOptions = ["home_automation", "personal_assistant", "both"] as const;
 
@@ -18,28 +19,46 @@ type UseCase = z.infer<typeof waitlistSchema>['use_case'];
 
 
 const SuccessTerminal = ({ email, useCase }: { email: string, useCase: string }) => {
-  const [lines, setLines] = useState<string[]>([]);
-  const successLines = [
-    `> request_access --email ${email}`,
-    '> validating...',
-    '> status: queued ✓',
-    `> use_case: ${useCase}`,
-    '> // we\'ll reach out when your node is ready',
-    '> // thank you for believing in local-first AI',
-  ];
+  const [lines, setLines] = useState<(string|{text: string, color: string})[]>([]);
+  const visitor = useVisitor();
+  
   const timeouts = useRef<NodeJS.Timeout[]>([]);
 
   useEffect(() => {
+    const successLines = [
+      `> request_access --email ${email}`,
+      '> validating...',
+      '> status: queued ✓',
+      `> use_case: ${useCase}`,
+      '> // we\'ll reach out when your node is ready',
+      '> // thank you for believing in local-first AI',
+      ...(visitor?.city ? [`> node_registered --location "${visitor.city}, ${visitor.country_code}"`] : ['> node_registered']),
+      '> your node is now part of the network',
+      `> data transmitted to claim your node: [${email} only]`,
+      { text: '> everything else: stays with you', color: 'text-secondary' },
+    ];
+    
     let charIndex = 0;
     let lineIndex = 0;
 
     const type = () => {
       if (lineIndex < successLines.length) {
-        if (charIndex < successLines[lineIndex].length) {
+        const currentLine = successLines[lineIndex];
+        const lineText = typeof currentLine === 'string' ? currentLine : currentLine.text;
+
+        if (charIndex < lineText.length) {
           setLines(prev => {
             const newLines = [...prev];
-            if (!newLines[lineIndex]) newLines[lineIndex] = '';
-            newLines[lineIndex] += successLines[lineIndex][charIndex];
+            const current = newLines[lineIndex];
+            if (typeof current === 'string') {
+              if(!newLines[lineIndex]) newLines[lineIndex] = '';
+              (newLines[lineIndex] as string) += lineText[charIndex];
+            } else if(typeof current === 'object') {
+              if(!newLines[lineIndex]) newLines[lineIndex] = {text: '', color: (currentLine as any).color};
+              (newLines[lineIndex] as any).text += lineText[charIndex];
+            } else {
+              newLines[lineIndex] = typeof currentLine === 'string' ? lineText[charIndex] : { text: lineText[charIndex], color: (currentLine as any).color };
+            }
             return newLines;
           });
           charIndex++;
@@ -57,16 +76,22 @@ const SuccessTerminal = ({ email, useCase }: { email: string, useCase: string })
     return () => {
       timeouts.current.forEach(clearTimeout);
     };
-  }, [email, useCase]);
+  }, [email, useCase, visitor]);
 
   return (
-    <div className="bg-card/90 backdrop-blur-sm border-[0.5px] border-border rounded-[4px] p-5 font-headline text-sm min-h-[298px]">
-      {lines.map((line, index) => (
-        <p key={index} className={line.includes('queued ✓') ? 'text-secondary' : 'text-muted-foreground'}>
-          {line}
-          {index === lines.length - 1 && <span className="ml-1 w-2 h-4 bg-secondary animate-pulse" />}
-        </p>
-      ))}
+    <div className="bg-card/90 backdrop-blur-sm border-[0.5px] border-border rounded-[4px] p-5 font-headline text-sm min-h-[320px]">
+      {lines.map((line, index) => {
+        const isObject = typeof line === 'object';
+        const lineText = isObject ? line.text : line;
+        const colorClass = isObject ? line.color : (lineText.includes('queued ✓') ? 'text-secondary' : 'text-muted-foreground');
+        
+        return (
+          <p key={index} className={colorClass}>
+            {lineText}
+            {index === lines.length - 1 && <span className="ml-1 w-2 h-4 bg-secondary animate-pulse inline-block" />}
+          </p>
+        )
+      })}
     </div>
   );
 };
@@ -81,6 +106,7 @@ const WaitlistForm = () => {
   const [error, setError] = useState<string | null>(null);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const { toast } = useToast();
+  const visitor = useVisitor();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -101,13 +127,18 @@ const WaitlistForm = () => {
     }
 
     try {
-      const { data, error: supabaseError } = await supabase
+      const { error: supabaseError } = await supabase
         .from('waitlist')
         .insert([{ 
           email: result.data.email, 
           use_case: result.data.use_case,
           message: result.data.message,
-          created_at: new Date().toISOString() 
+          created_at: new Date().toISOString(),
+          city: visitor?.city,
+          country: visitor?.country,
+          country_code: visitor?.country_code,
+          lat: visitor?.lat,
+          lng: visitor?.lng
         }]);
 
       if (supabaseError) {
@@ -191,7 +222,7 @@ export default function Waitlist() {
   return (
     <section id="early-access" className="py-16 md:py-24">
       <p className="font-headline text-muted-foreground text-sm">
-        // 04 · early access
+        // 07 · early access
       </p>
       <h2 className="font-headline text-3xl font-bold text-foreground mt-2">
         Request access

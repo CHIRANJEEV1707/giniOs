@@ -124,7 +124,7 @@ const TerminalAnimation = () => {
   const currentFrame = terminalFrames[frameIndex];
 
   return (
-    <div className="bg-card border border-border rounded-[4px] py-5 px-6 font-headline text-sm md:text-base min-h-[170px] md:min-h-[190px]">
+    <div className="bg-card/90 border-[0.5px] border-border rounded-[4px] p-5 md:p-6 font-headline text-sm md:text-base min-h-[170px] md:min-h-[190px]">
       {lines.map((line, index) => {
         const isLastLine = index === lines.length - 1 && activeLineIndex < currentFrame.length;
         if (isLastLine) {
@@ -179,7 +179,7 @@ export default function Hero() {
   return (
     <section className="py-16 md:py-24 text-center">
       <p className="font-headline text-muted-foreground text-sm">
-        // REF-JINNI-001 · local intelligence layer
+        // 01 · local intelligence layer
       </p>
       <h1 className="font-headline text-4xl md:text-[56px] md:leading-[1.1] font-bold text-foreground mt-4">
         The home AI that doesn&apos;t<br/>phone home.

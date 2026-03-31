@@ -26,7 +26,7 @@ export default function HowItWorks() {
   return (
     <section id="how-it-works" className="py-16 md:py-24">
       <p className="font-headline text-muted-foreground text-sm">
-        // 03 · architecture
+        // 05 · architecture
       </p>
       <h2 className="font-headline text-3xl font-bold text-foreground mt-2">
         The stack

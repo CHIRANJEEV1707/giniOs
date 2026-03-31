@@ -1,0 +1,13 @@
+patch-package
+--- a/node_modules/react-simple-maps/package.json
++++ b/node_modules/react-simple-maps/package.json
+@@ -51,8 +51,8 @@
+   },
+   "peerDependencies": {
+-    "react": "^16.8.0 || 17.x || 18.x",
+-    "react-dom": "^16.8.0 || 17.x || 18.x"
++    "react": "^16.8.0 || 17.x || 18.x || ^19.0.0",
++    "react-dom": "^16.8.0 || 17.x || 18.x || ^19.0.0"
+   },
+   "dependencies": {
+     "d3-geo": "^2.0.1",
