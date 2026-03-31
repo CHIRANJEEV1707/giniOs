@@ -4,7 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { formatDistanceToNowStrict } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
-import { geoPath, geoRobinson } from 'd3-geo';
+import { geoPath, geoNaturalEarth1 } from 'd3-geo';
 import { feature } from 'topojson-client';
 import type { Feature as GeoJSONFeature, FeatureCollection as GeoJSONFeatureCollection, Geometry } from 'geojson';
 
@@ -68,7 +68,7 @@ const Map = React.memo(function Map({ visitors, nodes, newestNode, prefersReduce
     }, []);
 
     const projection = useMemo(() => {
-        return geoRobinson()
+        return geoNaturalEarth1()
             .scale(150)
             .translate([width / 2, height / 2]);
     }, []);
