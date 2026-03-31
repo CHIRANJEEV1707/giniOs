@@ -107,7 +107,13 @@ export default function InterrogationRoom() {
                 ]
             })
         }).then(res => res.json()).then(data => {
-            setCloudResponse(data.choices[0].message.content);
+            const content = data?.choices?.[0]?.message?.content;
+            if (content) {
+                setCloudResponse(content);
+            } else {
+                console.error("Cloud AI error: Invalid response format", data);
+                setCloudResponse("Failed to fetch response.");
+            }
         }).catch(err => {
             console.error("Cloud AI error:", err);
             setCloudResponse("Failed to fetch response.");
@@ -140,7 +146,7 @@ export default function InterrogationRoom() {
                     if (data === '[DONE]') break;
                     try {
                         const parsed = JSON.parse(data);
-                        const content = parsed.choices[0].delta.content;
+                        const content = parsed?.choices?.[0]?.delta?.content;
                         if(content) setJinniResponse(prev => prev + content);
                     } catch (e) {
                         console.error("Error parsing stream chunk", e);
