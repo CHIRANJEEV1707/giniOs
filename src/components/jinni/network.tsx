@@ -60,9 +60,9 @@ const Map = React.memo(function Map({ visitors, nodes, newestNode, prefersReduce
             {nodes.map((n) => (
                 <Marker key={`node-${n.id}`} coordinates={[n.lng, n.lat]}>
                     <circle r={6} fill="#7dd3a8" />
-                    {newestNode === n.id && !prefersReducedMotion && (
+                    {(newestNode === n.id && !prefersReducedMotion) ? (
                        <circle r={6} fill="none" stroke="#7dd3a8" strokeWidth={2} className="animate-ring-pulse" onAnimationEnd={onNewestNodeAnimationEnd} />
-                    )}
+                    ) : null}
                 </Marker>
             ))}
         </ComposableMap>
