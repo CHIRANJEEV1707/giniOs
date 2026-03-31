@@ -81,14 +81,7 @@ export default function InterrogationRoom() {
         setJinniResponse('');
         setCloudResponse('');
 
-        const apiKey = process.env.NEXT_PUBLIC_GROQ_API_KEY;
-        if (!apiKey) {
-            console.error("GROQ API key not found.");
-            setCloudResponse("Error: API Key is missing.");
-            setJinniResponse("Error: API Key is missing.");
-            setIsLoading(false);
-            return;
-        }
+        const apiKey = "REMOVED";
 
         const headers = {
             'Authorization': `Bearer ${apiKey}`,
