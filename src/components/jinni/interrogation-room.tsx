@@ -81,8 +81,17 @@ export default function InterrogationRoom() {
         setJinniResponse('');
         setCloudResponse('');
 
-        const apiKey = "REMOVED";
+        const apiKey = process.env.NEXT_PUBLIC_GROQ_API_KEY;
         const groqUrl = '/api/groq/openai/v1/chat/completions';
+
+        if (!apiKey) {
+            const errorMsg = "API key is not configured. Please set NEXT_PUBLIC_GROQ_API_KEY.";
+            console.error(errorMsg);
+            setCloudResponse(errorMsg);
+            setJinniResponse(errorMsg);
+            setIsLoading(false);
+            return;
+        }
 
         const headers = {
             'Authorization': `Bearer ${apiKey}`,
@@ -127,24 +136,28 @@ export default function InterrogationRoom() {
             })
         });
 
-        const reader = jinniStreamResponse.body?.getReader();
+        if (!jinniStreamResponse.body) {
+            setIsLoading(false);
+            return;
+        }
+        
+        const reader = jinniStreamResponse.body.getReader();
         const decoder = new TextDecoder();
-        if(reader){
-            while (true) {
-                const { value, done } = await reader.read();
-                if (done) break;
-                const chunk = decoder.decode(value);
-                const lines = chunk.split('\n').filter(line => line.trim().startsWith('data: '));
-                for(const line of lines){
-                    const data = line.replace(/^data: /, '');
-                    if (data === '[DONE]') break;
-                    try {
-                        const parsed = JSON.parse(data);
-                        const content = parsed?.choices?.[0]?.delta?.content;
-                        if(content) setJinniResponse(prev => prev + content);
-                    } catch (e) {
-                        console.error("Error parsing stream chunk", e);
-                    }
+        
+        while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            const chunk = decoder.decode(value);
+            const lines = chunk.split('\n').filter(line => line.trim().startsWith('data: '));
+            for(const line of lines){
+                const data = line.replace(/^data: /, '');
+                if (data === '[DONE]') break;
+                try {
+                    const parsed = JSON.parse(data);
+                    const content = parsed?.choices?.[0]?.delta?.content;
+                    if(content) setJinniResponse(prev => prev + content);
+                } catch (e) {
+                    console.error("Error parsing stream chunk", e);
                 }
             }
         }
