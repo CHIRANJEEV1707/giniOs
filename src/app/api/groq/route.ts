@@ -11,8 +11,9 @@ export async function POST(req: NextRequest) {
 
         const apiKey = process.env.GROQ_API_KEY;
         if (!apiKey) {
-            console.error('GROQ_API_KEY is not configured on the server');
-            return NextResponse.json({ error: 'API key is not configured on the server' }, { status: 500 });
+            const errorMessage = "GROQ_API_KEY is not set in environment variables";
+            console.error(errorMessage);
+            return NextResponse.json({ error: errorMessage }, { status: 500 });
         }
 
         const groqResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
